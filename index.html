@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Singleton Pattern in Web Apps</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.6;
+            margin: 2em auto;
+            max-width: 800px;
+            padding: 0 1em;
+            color: #333;
+        }
+        h1, h2, h3 {
+            color: #2c3e50;
+        }
+        pre {
+            background-color: #f4f4f4;
+            border: 1px solid #ddd;
+            border-left: 4px solid #3498db;
+            color: #555;
+            page-break-inside: avoid;
+            font-family: monospace;
+            font-size: 15px;
+            line-height: 1.6;
+            margin-bottom: 1.6em;
+            max-width: 100%;
+            overflow: auto;
+            padding: 1em 1.5em;
+            display: block;
+            word-wrap: break-word;
+        }
+        .container {
+            padding: 2em;
+            border-radius: 8px;
+            background-color: #fcfcfc;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .code-block {
+            background-color: #2d2d2d;
+            color: #cccccc;
+            padding: 1em;
+            border-radius: 5px;
+            overflow-x: auto;
+            white-space: pre;
+        }
+        .comment {
+            color: #888;
+        }
+        .keyword {
+            color: #c995bb;
+        }
+        .string {
+            color: #90d39d;
+        }
+        .number {
+            color: #e5b263;
+        }
+        .function {
+            color: #96cbfe;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Singleton Pattern in Web Apps</h1>
+        <p>The <strong>Singleton pattern</strong> is a creational design pattern that ensures a class has <strong>only one instance</strong> and provides a <strong>global point of access</strong> to that instance. It's often used for managing shared resources like configuration settings, logging services, or a single database connection, preventing data inconsistencies and unnecessary memory usage.</p>
+
+        <p>This example demonstrates a <strong>Singleton AppConfig</strong> object for a food delivery app, which will manage global settings such as currency and tax rules.</p>
+        
+        <h2>1. Implementing the Singleton Object</h2>
+        <p>The most common way to create a singleton in Python is by overriding the <code>__new__</code> method. This method is called before the <code>__init__</code> constructor and allows us to check if an instance of the class already exists. If not, it creates and stores a new instance; otherwise, it returns the existing one.</p>
+
+        <pre><code class="language-python">
+<span class="keyword">class</span> <span class="function">AppConfig</span>:
+    <span class="comment">_instance = None  # Class-level variable to hold the single instance</span>
+
+    <span class="keyword">def</span> <span class="function">__new__</span>(<span class="keyword">cls</span>, *args, **kwargs):
+        <span class="keyword">if</span> <span class="keyword">cls</span>._instance <span class="keyword">is</span> <span class="keyword">None</span>:
+            <span class="keyword">cls</span>._instance = <span class="keyword">super</span>(AppConfig, <span class="keyword">cls</span>).__new__(<span class="keyword">cls</span>)
+            <span class="comment"># Initialize configuration settings</span>
+            <span class="keyword">cls</span>._instance.currency = <span class="string">"USD"</span>
+            <span class="keyword">cls</span>._instance.tax_rate = <span class="number">0.08</span>
+            <span class="keyword">cls</span>._instance.discount_policies = [<span class="string">"SUMMER_SALE"</span>, <span class="string">"NEW_USER_DISCOUNT"</span>]
+            <span class="keyword">print</span>(<span class="string">"AppConfig instance created."</span>)
+        <span class="keyword">return</span> <span class="keyword">cls</span>._instance
+
+    <span class="keyword">def</span> <span class="function">update_tax_rate</span>(<span class="keyword">self</span>, new_rate):
+        <span class="keyword">self</span>.tax_rate = new_rate
+        <span class="keyword">print</span>(<span class="string">f"Tax rate updated to: {self.tax_rate}"</span>)
+
+    <span class="keyword">def</span> <span class="function">__repr__</span>(<span class="keyword">self</span>):
+        <span class="keyword">return</span> <span class="string">f"&lt;AppConfig | Currency: {self.currency}, Tax Rate: {self.tax_rate}&gt;"</span>
+</code></pre>
+
+        <h2>2. Demonstrating a Single Instance</h2>
+        <p>In a web application, different parts of your code (e.g., different API endpoints or modules) might need to access the configuration. By using a singleton, you ensure they all get the same, single source of truth.</p>
+
+        <pre><code class="language-python">
+<span class="comment"># Part 1 of the web app requests the configuration</span>
+<span class="keyword">print</span>(<span class="string">"--- Module 1 ---"</span>)
+config1 = <span class="function">AppConfig</span>()
+<span class="keyword">print</span>(config1)
+
+<span class="comment"># Part 2 of the web app also requests the configuration</span>
+<span class="keyword">print</span>(<span class="string">"\n--- Module 2 ---"</span>)
+config2 = <span class="function">AppConfig</span>()
+<span class="keyword">print</span>(config2)
+
+<span class="comment"># Verify that both variables reference the same object in memory</span>
+<span class="keyword">print</span>(<span class="string">f"\nAre config1 and config2 the same object? {config1 is config2}"</span>)
+
+<span class="comment"># A change made through one variable is reflected in the other</span>
+<span class="keyword">print</span>(<span class="string">"\n--- Updating configuration via Module 1 ---"</span>)
+config1.<span class="function">update_tax_rate</span>(<span class="number">0.09</span>)
+<span class="keyword">print</span>(<span class="string">f"Tax rate in config1: {config1.tax_rate}"</span>)
+<span class="keyword">print</span>(<span class="string">f"Tax rate in config2: {config2.tax_rate}"</span>)
+</code></pre>
+
+        <h3>Expected Output</h3>
+        <p>The output shows that the <code>AppConfig</code> instance is only created <strong>once</strong>. Subsequent calls to <code>AppConfig()</code> do not create a new object; they return the existing one. This is confirmed by the memory address check (<code>is</code> operator) and the fact that an update made through <code>config1</code> is immediately visible when accessed through <code>config2</code>.</p>
+
+        <pre><code>
+--- Module 1 ---
+AppConfig instance created.
+&lt;AppConfig | Currency: USD, Tax Rate: 0.08&gt;
+
+--- Module 2 ---
+&lt;AppConfig | Currency: USD, Tax Rate: 0.08&gt;
+
+Are config1 and config2 the same object? True
+
+--- Updating configuration via Module 1 ---
+Tax rate updated to: 0.09
+Tax rate in config1: 0.09
+Tax rate in config2: 0.09
+        </code></pre>
+
+    </div>
+
+</body>
+</html>
